@@ -158,6 +158,7 @@ async function fbSign(name, pw, create) {
   fb.state = "sync"; fb.msg = ""; acUi(); await fbLoad(); const em = name.toLowerCase() + "@spyder-nxs.app";
   if (create) { const c = await fb.auth.createUserWithEmailAndPassword(em, pw); await c.user.updateProfile({displayName:name}); } else await fb.auth.signInWithEmailAndPassword(em, pw);
   try { localStorage.setItem("spyderFBOn", "1"); } catch (e) {}
+  try { NXL.ensure(name, pw); } catch (e) {}
 }
 async function fbOut() { try { await fbPush(); } catch (e) {} try { await fb.auth.signOut(); } catch (e) {} fb.user = null; ACC.cur = ""; fb.state = "off"; fb.msg = ""; fb.note = ""; fb.pulled = false; fb.conf = []; fb.cloud = {}; fb.last = 0; try { localStorage.removeItem("spyderFBOn"); } catch (e) {} acSave(); acUi(); }
 async function fbPull() {
@@ -171,6 +172,7 @@ async function fbPull() {
 async function fbPush() {
   if (!fb.user || !fb.db || !fb.pulled) return; const u = acU(), saves = {}; for (let n = 1; n <= 3; n++) if (!fb.conf.some(x => x.n === n)) saves["s" + n] = localStorage.getItem(slotKey(n)) || null;
   await fb.db.collection("users").doc(fb.user.uid).set({name:ACC.cur, since:u.since, st:u.st, ach:u.ach, saves, upd:Date.now()}, {merge:true}); fb.dirty = false; fb.last = Date.now(); for (const k in saves) fb.cloud[k] = saves[k];
+  try { NXL.sync('spyder', {name:ACC.cur, total:ACH.length, ach:ACH.filter(a => u.ach[a[0]]).map(a => ({id:a[0], n:a[1], d:a[2], t:u.ach[a[0]]})), st:u.st}); } catch (e) {}
 }
 function fbResolve(n, keep) {
   const i = fb.conf.findIndex(x => x.n === n); if (i < 0) return; const x = fb.conf.splice(i, 1)[0]; if (keep === "cloud") { try { localStorage.setItem(slotKey(n), x.raw); } catch (e) {} }
