@@ -7641,6 +7641,13 @@ function loop() {
   if (shot) savePhoto();
 }
 for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, () => initAudio(), {passive:true});
+/* Admin-Cheats über das HUB-Panel */
+try { if (window.NXS_NET && NXS_NET.addCheat) {
+  NXS_NET.addCheat({name:'Mannequin umwerfen', type:'button', when:()=>!mq.state, run:()=>topple()});
+  NXS_NET.addCheat({name:'Mannequin heilen', type:'button', run:()=>{ mq.health = 1; }});
+  NXS_NET.addCheat({name:'Alarm löschen', type:'button', run:()=>{ hz.alert = 0; }});
+  NXS_NET.addCheat({name:'Alle Wächter-Bots ausschalten', type:'button', when:()=>hz.bots.some(b=>!b.dead), run:()=>{ hz.bots.forEach(b=>{ if(!b.dead) botDamage(b, 1e4); }); }});
+} } catch (e) { console.warn('NXS cheats', e); }
 applyOpt(); reset(); setFP(false); updateCamera(); enterMenu(); loop();
 })();
 </script>
